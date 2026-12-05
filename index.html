@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OEE ve Duruş Maliyeti Hesaplayıcı</title>
+<meta name="description" content="Üretim hattı için ücretsiz OEE (Kullanılabilirlik × Performans × Kalite) ve duruş maliyeti hesaplayıcı. Veriler tarayıcıda kalır, hiçbir yere gönderilmez.">
+<style>
+:root{--bg:#f4f1ea;--kart:#fffdf8;--mu:#5b574d;--tx:#1d1b16;--cizgi:#d9d3c4;--ak:#b4470f;--iyi:#1f7a3d;--orta:#a8710a;--kotu:#b3261e;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#16140f;--kart:#201d16;--mu:#a9a392;--tx:#f1ece0;--cizgi:#3a3528;--ak:#f08a4b;--iyi:#5fcf85;--orta:#e5b24a;--kotu:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}
+.alt{color:var(--mu);margin:0 0 18px}
+.izgara{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:820px){.izgara{grid-template-columns:1fr 1fr}}
+section{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px}
+h2{font-size:1rem;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ak)}
+label{display:block;font-size:.9rem;margin:10px 0 3px}
+.ipucu{color:var(--mu);font-size:.8rem;display:block}
+input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--cizgi);border-radius:8px;background:var(--bg);color:var(--tx);font-variant-numeric:tabular-nums}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.satir{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--cizgi);background:var(--bg);color:var(--tx);cursor:pointer;min-height:44px}
+button.ana{background:var(--ak);color:#fff;border-color:var(--ak)}
+.oee{font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.iyi{color:var(--iyi)}.orta{color:var(--orta)}.kotu{color:var(--kotu)}
+.bar{height:12px;background:var(--cizgi);border-radius:6px;overflow:hidden;margin:6px 0 14px;position:relative}
+.bar>i{display:block;height:100%;background:var(--ak)}
+.bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx)}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+dt{color:var(--mu)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.uyari{background:rgba(179,38,30,.1);border:1px solid var(--kotu);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:.9rem}
+.uyari:empty{display:none}
+h3{font-size:.85rem;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.sel{display:flex;height:26px;border-radius:6px;overflow:hidden;border:1px solid var(--cizgi);background:var(--bg)}
+.sel>i{display:block;height:100%;min-width:0}
+.sel>i+i{border-left:2px solid var(--kart)}
+.sd{background:var(--s-deger)}.sk{background:var(--s-kalite)}.sh{background:var(--s-hiz)}.su{background:var(--s-durus)}
+:root{--s-deger:#1f7a3d;--s-kalite:#6b4fbb;--s-hiz:#c98a0b;--s-durus:#b3261e}
+@media (prefers-color-scheme:dark){:root{--s-deger:#3fae63;--s-kalite:#9b86e6;--s-hiz:#e5b24a;--s-durus:#ff7b72}}
+ul.lej{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:4px}
+ul.lej li{display:grid;grid-template-columns:14px 1fr auto auto;gap:8px;align-items:center;font-size:.92rem}
+ul.lej li b{width:12px;height:12px;border-radius:3px;display:block}
+ul.lej li span.v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+ul.lej li span.y{font-variant-numeric:tabular-nums;color:var(--mu);min-width:4.2em;text-align:right}
+dl .ayrac{grid-column:1/-1;border-top:1px dashed var(--cizgi);margin:2px 0}
+@media print{
+  @page{margin:10mm}
+  body{background:#fff;color:#000;font-size:10.5pt;line-height:1.3}
+  main{padding:0;max-width:none}
+  .dugmeler,.not.ekran,.ipucu,.alt{display:none!important}
+  .izgara{grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  section{border:1px solid #999;padding:8px}
+  label{margin:5px 0 1px;font-size:.85rem}
+  h1{font-size:1.2rem}
+  h2{margin-bottom:6px}
+  .not{font-size:.7rem;margin-top:8px}
+  input{border:0;border-bottom:1px solid #999;border-radius:0;background:#fff;color:#000;padding:1px 0}
+  .oee{font-size:2.2rem}
+  :root{--s-deger:#1f7a3d;--s-kalite:#6b4fbb;--s-hiz:#c98a0b;--s-durus:#b3261e}
+  .sel>i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  ul.lej li b{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.not{font-size:.82rem;color:var(--mu);margin-top:16px}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>OEE ve duruş maliyeti hesaplayıcı</h1>
+<p class="alt">Bir vardiya ya da bir üretim koşusu için gir; OEE'yi ve duruşun parasal karşılığını gör. Veriler yalnızca bu tarayıcıda kalır, hiçbir yere gönderilmez.</p>
+<form id="f" class="izgara" autocomplete="off" novalidate>
+<section aria-labelledby="gir">
+<h2 id="gir">Girdiler</h2>
+<label for="planli">Planlı üretim süresi (dk)<span class="ipucu">Mola gibi planlı duruşlar düşülmüş vardiya süresi. Örn. 8 saatlik vardiya, 60 dk mola → 420</span></label>
+<input id="planli" inputmode="decimal" value="420">
+<label for="durus">Plansız duruş (dk)<span class="ipucu">Arıza, malzeme bekleme, ayar/değişim (planlı değilse)</span></label>
+<input id="durus" inputmode="decimal" value="55">
+<label for="cevrim">İdeal çevrim süresi (sn/adet)<span class="ipucu">Hattın en iyi koşulda bir adedi üretme süresi</span></label>
+<input id="cevrim" inputmode="decimal" value="30">
+<div class="satir">
+<div><label for="toplam">Toplam üretilen (adet)</label><input id="toplam" inputmode="decimal" value="640"></div>
+<div><label for="hatali">Hatalı / hurda (adet)</label><input id="hatali" inputmode="decimal" value="18"></div>
+</div>
+<h2 style="margin-top:20px">Maliyet (isteğe bağlı)</h2>
+<div class="satir">
+<div><label for="dkMaliyet">Kayıp zamanın maliyeti (₺/dk)<span class="ipucu">Duruş, hız ve kalite kaybının dakikası; malzeme hariç</span></label><input id="dkMaliyet" inputmode="decimal" value="120"></div>
+<div><label for="hurdaMaliyet">Hurda malzeme maliyeti (₺/adet)<span class="ipucu">Yalnız malzeme</span></label><input id="hurdaMaliyet" inputmode="decimal" value="85"></div>
+</div>
+<div class="satir">
+<div><label for="yilVardiya">Yılda vardiya sayısı<span class="ipucu">Yıllık projeksiyon için</span></label><input id="yilVardiya" inputmode="decimal" value="250"></div>
+<div><label for="hedef">Hedef OEE (%)</label><input id="hedef" inputmode="decimal" value="85"></div>
+</div>
+<div class="dugmeler">
+<button type="submit" class="ana">Hesapla</button>
+<button type="button" id="ornek">Örnek veri</button>
+<button type="button" id="temizle">Temizle</button>
+<button type="button" id="kopya">Sonucu kopyala</button>
+<button type="button" id="yazdir">Yazdır</button>
+</div>
+</section>
+<section aria-labelledby="son" aria-live="polite">
+<h2 id="son">Sonuç</h2>
+<div class="oee" id="oeeDeger">–</div>
+<div class="bar" aria-hidden="true"><i id="oeeBar" style="width:0"></i><b id="hedefIz" style="left:85%"></b></div>
+<div id="uyari" class="uyari" role="alert"></div>
+<h3 id="selBas">Kayıp şelalesi (planlı süre = 100 %)</h3>
+<div class="sel" id="sel" role="img" aria-labelledby="selBas"></div>
+<ul class="lej" id="lej"></ul>
+<dl>
+<dt>Kullanılabilirlik</dt><dd id="a">–</dd>
+<dt>Performans</dt><dd id="p">–</dd>
+<dt>Kalite</dt><dd id="q">–</dd>
+<dt>Hedefe fark</dt><dd id="fark">–</dd>
+<dt>Kaybedilen adet</dt><dd id="kadet">–</dd>
+<div class="ayrac"></div>
+<dt>Duruş (zaman) maliyeti</dt><dd id="dm">–</dd>
+<dt>Hız kaybı (zaman) maliyeti</dt><dd id="hzm">–</dd>
+<dt>Kalite kaybı (zaman) maliyeti</dt><dd id="klm">–</dd>
+<dt>Kayıp zaman toplamı</dt><dd id="zt">–</dd>
+<dt>Hurda malzeme maliyeti (ayrı)</dt><dd id="hm">–</dd>
+<dt>Toplam kayıp (bu koşu)</dt><dd id="tk">–</dd>
+<dt>Yıllık projeksiyon (toplam kayıp)</dt><dd id="yil">–</dd>
+</dl>
+<p class="not">Şelale: Planlı süre = Duruş + Hız kaybı + Kalite kaybı + Değerli süre. Hız kaybı = çalışma − ideal × toplam ÷ 60; Kalite kaybı = ideal × hatalı ÷ 60; Değerli süre = ideal × (toplam − hatalı) ÷ 60. Maliyet: duruş, hız ve kalite kaybının dakikaları ₺/dk ile fiyatlanır (makine/hat zamanı). Hurda malzeme (hatalı adet × birim maliyet) ayrı bir kalemdir: kalite kaybının zamanı ile hurdanın malzemesi farklı kaynaklardır, bu yüzden çift sayılmaz; ₺/dk'ya malzemeyi dahil ETMEYİN. Kaybedilen adet = (planlı − değerli süre) × 60 ÷ ideal çevrim. OEE = Kullanılabilirlik × Performans × Kalite. Kullanılabilirlik = (planlı süre − plansız duruş) ÷ planlı süre. Performans = (ideal çevrim × toplam adet) ÷ çalışma süresi. Kalite = (toplam − hatalı) ÷ toplam. Yıllık projeksiyon, bu koşudaki duruşun her vardiya tekrar ettiğini varsayar; gerçek yıl için ortalama bir vardiya girin.</p>
+</section>
+</form>
+<p class="not ekran">Bu araç genel bir hesaptır; yatırım ya da maliyet kararı için kendi muhasebe verinizle doğrulayın.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  function sayi(v) {
+    if (v === undefined || v === null || String(v).trim() === "") return NaN;
+    return Number(String(v).trim().replace(/\s/g, "").replace(",", "."));
+  }
+  // Saf hesap: DOM'dan bagimsiz (testlenebilir). Gecersiz girdi -> {hata:[...]}
+  function hesapla(g) {
+    var h = [], u = [];
+    var planli = sayi(g.planli), durus = sayi(g.durus), cevrim = sayi(g.cevrim), toplam = sayi(g.toplam), hatali = sayi(g.hatali);
+    var dkM = isNaN(sayi(g.dkMaliyet)) ? 0 : sayi(g.dkMaliyet);
+    var huM = isNaN(sayi(g.hurdaMaliyet)) ? 0 : sayi(g.hurdaMaliyet);
+    var yil = isNaN(sayi(g.yilVardiya)) ? 0 : sayi(g.yilVardiya);
+    var hedef = isNaN(sayi(g.hedef)) ? 85 : sayi(g.hedef);
+    if (!(planli > 0)) h.push("Planlı süre 0'dan büyük olmalı.");
+    if (isNaN(durus) || durus < 0) h.push("Plansız duruş boş ya da negatif olamaz (0 girebilirsiniz).");
+    if (!(cevrim > 0)) h.push("İdeal çevrim süresi 0'dan büyük olmalı.");
+    if (isNaN(toplam) || toplam < 0) h.push("Toplam adet boş ya da negatif olamaz.");
+    if (isNaN(hatali) || hatali < 0) h.push("Hatalı adet boş ya da negatif olamaz (0 girebilirsiniz).");
+    if (h.length) return { hata: h };
+    if (durus >= planli) h.push("Plansız duruş, planlı süreye eşit ya da büyük: çalışma süresi kalmıyor.");
+    if (hatali > toplam) h.push("Hatalı adet toplamdan büyük olamaz.");
+    if (h.length) return { hata: h };
+    var calisma = planli - durus;
+    var A = calisma / planli;
+    var P = (cevrim * toplam / 60) / calisma;
+    var Q = toplam > 0 ? (toplam - hatali) / toplam : 0;
+    var OEE = A * P * Q;
+    if (P > 1) u.push("Performans %100'ü aşıyor: ideal çevrim süresi gerçekte olduğundan uzun girilmiş ya da adet fazla girilmiş olabilir. OEE'ye güvenmeden önce kontrol edin.");
+    if (toplam === 0) u.push("Toplam adet 0: performans ve kalite hesaplanamadı (OEE 0 gösterilir).");
+    var hizK = calisma - cevrim * toplam / 60;          // ham (P>1 ise negatif)
+    var kalK = cevrim * hatali / 60;
+    var deger = cevrim * (toplam - hatali) / 60;
+    var hizF = Math.max(0, hizK);                       // fiyatlama/cubuk icin eksiye dusmez
+    var dm = durus * dkM, hzm = hizF * dkM, klm = kalK * dkM, hm = hatali * huM;
+    var zamanKayip = dm + hzm + klm;
+    if (hizK < 0) u.push("Hız kaybı negatif çıktı (üretim ideal hızdan hızlı görünüyor); şelalede 0 gösterilir ve fiyatlanmaz.");
+    return {
+      A: A, P: P, Q: Q, OEE: OEE, hedef: hedef,
+      fark: OEE * 100 - hedef,
+      farkDk: Math.max(0, (hedef / 100 - OEE) * planli),
+      kayip: { durus: durus, hiz: hizK, kalite: kalK, deger: deger, planli: planli },
+      kaybedilenAdet: (planli - deger) * 60 / cevrim,
+      durusMaliyet: dm, hizMaliyet: hzm, kaliteMaliyet: klm, zamanKayip: zamanKayip,
+      hurdaMaliyet: hm, toplamKayip: zamanKayip + hm,
+      yillikDurus: dm * yil, yillikToplam: (zamanKayip + hm) * yil, uyari: u
+    };
+  }
+  window.OEE = { hesapla: hesapla, sayi: sayi };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ALAN = ["planli", "durus", "cevrim", "toplam", "hatali", "dkMaliyet", "hurdaMaliyet", "yilVardiya", "hedef"];
+  var ORNEK = { planli: 420, durus: 55, cevrim: 30, toplam: 640, hatali: 18, dkMaliyet: 120, hurdaMaliyet: 85, yilVardiya: 250, hedef: 85 };
+  var yuzde = function (x) { return (x * 100).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " %"; };
+  var para = function (x) { return Math.round(x).toLocaleString("tr-TR") + " ₺"; };
+
+  function oku() { var g = {}; ALAN.forEach(function (a) { g[a] = $(a).value; }); return g; }
+
+  var SEL = [["deger", "sd", "Değerli süre"], ["kalite", "sk", "Kalite kaybı"], ["hiz", "sh", "Hız kaybı"], ["durus", "su", "Duruş"]];
+  function dk1(x) { return x.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " dk"; }
+  function selale(r) {
+    var k = r.kayip, pl = k.planli, bar = "", lej = "", ozet = [];
+    SEL.forEach(function (s) {
+      var v = k[s[0]], g = Math.max(0, v), yz = g / pl * 100;
+      bar += '<i class="' + s[1] + '" style="width:' + yz + '%"></i>';
+      lej += '<li><b class="' + s[1] + '"></b><span>' + s[2] + '</span><span class="v">' + dk1(g) + '</span><span class="y">' + yz.toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + ' %</span></li>';
+      ozet.push(s[2] + " " + dk1(g));
+    });
+    $("sel").innerHTML = bar;
+    $("sel").setAttribute("aria-label", "Planlı süre dağılımı: " + ozet.join(", "));
+    $("lej").innerHTML = lej;
+  }
+  function metin(r, g) {
+    var k = r.kayip; g = g || oku();
+    return ["OEE ve duruş maliyeti", "Planlı " + g.planli + " dk · duruş " + g.durus + " dk · ideal çevrim " + g.cevrim + " sn · üretilen " + g.toplam + " · hatalı " + g.hatali,
+      "OEE " + yuzde(r.OEE) + " (K " + yuzde(r.A) + " · P " + yuzde(r.P) + " · K " + yuzde(r.Q) + "), hedef %" + r.hedef,
+      "Şelale: değerli " + dk1(k.deger) + " · kalite kaybı " + dk1(k.kalite) + " · hız kaybı " + dk1(Math.max(0, k.hiz)) + " · duruş " + dk1(k.durus),
+      "Kaybedilen adet: " + Math.round(r.kaybedilenAdet),
+      "Kayıp zaman " + para(r.zamanKayip) + " + hurda malzeme " + para(r.hurdaMaliyet) + " = toplam " + para(r.toplamKayip),
+      "Yıllık projeksiyon (toplam kayıp): " + para(r.yillikToplam)].join("\n");
+  }
+
+  function goster() {
+    var r = hesapla(oku()), uy = $("uyari");
+    var bos = function () { ["a", "p", "q", "fark", "kadet", "dm", "hzm", "klm", "zt", "hm", "tk", "yil"].forEach(function (i) { $(i).textContent = "–"; }); $("oeeDeger").textContent = "–"; $("oeeDeger").className = "oee"; $("oeeBar").style.width = "0"; $("sel").innerHTML = ""; $("lej").innerHTML = ""; $("sel").removeAttribute("aria-label"); };
+    if (r.hata) { bos(); uy.textContent = r.hata.join(" "); return r; }
+    uy.textContent = r.uyari.join(" ");
+    $("oeeDeger").textContent = yuzde(r.OEE);
+    var sinif = r.OEE * 100 >= r.hedef ? "iyi" : (r.OEE * 100 >= r.hedef - 15 ? "orta" : "kotu");
+    $("oeeDeger").className = "oee " + sinif;
+    $("oeeBar").style.width = Math.min(100, r.OEE * 100) + "%";
+    $("hedefIz").style.left = Math.min(100, r.hedef) + "%";
+    $("a").textContent = yuzde(r.A); $("p").textContent = yuzde(r.P); $("q").textContent = yuzde(r.Q);
+    $("fark").textContent = (r.fark >= 0 ? "+" : "−") + Math.abs(r.fark).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " puan" + (r.farkDk > 0 ? " (≈ " + Math.round(r.farkDk) + " dk)" : "");
+    $("kadet").textContent = Math.round(r.kaybedilenAdet).toLocaleString("tr-TR") + " adet";
+    $("dm").textContent = para(r.durusMaliyet);
+    $("hzm").textContent = para(r.hizMaliyet);
+    $("klm").textContent = para(r.kaliteMaliyet);
+    $("zt").textContent = para(r.zamanKayip);
+    $("hm").textContent = para(r.hurdaMaliyet);
+    $("tk").textContent = para(r.toplamKayip);
+    $("yil").textContent = para(r.yillikToplam);
+    selale(r);
+    return r;
+  }
+
+  $("f").addEventListener("submit", function (e) { e.preventDefault(); goster(); });
+  $("f").addEventListener("input", goster);
+  $("ornek").addEventListener("click", function () { ALAN.forEach(function (a) { $(a).value = ORNEK[a]; }); goster(); });
+  $("yazdir").addEventListener("click", function () { window.print(); });
+  $("kopya").addEventListener("click", function () {
+    var r = hesapla(oku());
+    if (r.hata) { $("uyari").textContent = "Önce geçerli değerler girin: " + r.hata.join(" "); return; }
+    var m = metin(r), d = $("kopya");
+    var tamam = function () { d.textContent = "Kopyalandı ✓"; setTimeout(function () { d.textContent = "Sonucu kopyala"; }, 1800); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m).then(tamam, function () { window.prompt("Kopyalayın:", m); });
+    else window.prompt("Kopyalayın:", m);
+  });
+  window.OEE.metin = function (g) { var r = hesapla(g); return r.hata ? null : metin(r, g); };
+  $("temizle").addEventListener("click", function () { ALAN.forEach(function (a) { $(a).value = ""; }); goster(); $("planli").focus(); });
+  goster();
+})();
+</script>
+</body>
+</html>
